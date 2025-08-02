@@ -86,21 +86,21 @@ export default function Home() {
     <div className="min-h-screen py-8 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-4">
+          <div className="flex flex-col items-center justify-center mb-4 sm:flex-row">
             <Brain className="w-12 h-12 text-primary-600 mr-3" />
             <h1 className="text-4xl font-bold text-gray-900">ResumeGPT</h1>
           </div>
           <p className="text-xl text-gray-600 mb-2">
             Instant resume feedback tailored to your dream role using AI
           </p>
-          <div className="flex items-center justify-center space-x-6 text-sm text-gray-500">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-sm text-gray-500">
             <div className="flex items-center">
               <Upload className="w-4 h-4 mr-1" />
               Upload PDF
             </div>
             <div className="flex items-center">
               <Target className="w-4 h-4 mr-1" />
-              Select Role
+              Paste Job Description
             </div>
             <div className="flex items-center">
               <Sparkles className="w-4 h-4 mr-1" />
@@ -185,7 +185,7 @@ export default function Home() {
           </form>
         </div>
 
-        <div className="mt-16 grid md:grid-cols-3 gap-8">
+        <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 gap-y-10">
           <div className="text-center">
             <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto mb-4">
               <FileText className="w-6 h-6 text-primary-600" />

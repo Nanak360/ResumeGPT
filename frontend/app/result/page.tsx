@@ -96,10 +96,9 @@ export default function ResultPage() {
   }
 
   return (
-    <div className="min-h-screen py-8 px-4">
+    <div className="min-h-screen py-6 px-2 sm:py-8 sm:px-4">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8">
           <button
             onClick={() => router.push("/")}
             className="flex items-center text-gray-600 hover:text-gray-900 transition-colors"
@@ -121,7 +120,7 @@ export default function ResultPage() {
         </div>
 
         {/* Score Overview */}
-        <div className="mb-8">
+        <div className="mb-6 sm:mb-8">
           <ScoreCard
             analysis={{ ...analysis, score_breakdown: scoreBreakdown }}
           />
@@ -129,7 +128,7 @@ export default function ResultPage() {
 
         {/* Summary */}
         {analysis.summary && (
-          <div className="card mb-8">
+          <div className="card mb-6 sm:mb-8">
             <h2 className="text-xl font-semibold text-gray-900 mb-4">
               Summary
             </h2>
@@ -138,7 +137,7 @@ export default function ResultPage() {
         )}
 
         {/* Main Analysis Grid */}
-        <div className="grid lg:grid-cols-2 gap-8 mb-8">
+        <div className="grid gap-6 sm:gap-8 mb-6 sm:mb-8 grid-cols-1 lg:grid-cols-2">
           {/* Strengths */}
           <FeedbackCard
             title="✅ Strengths"
@@ -157,7 +156,7 @@ export default function ResultPage() {
         </div>
 
         {/* Suggestions and Missing Skills */}
-        <div className="grid lg:grid-cols-2 gap-8 mb-8">
+        <div className="grid gap-6 sm:gap-8 mb-6 sm:mb-8 grid-cols-1 lg:grid-cols-2">
           {/* Suggestions */}
           <FeedbackCard
             title="💡 Actionable Suggestions"
@@ -177,10 +176,10 @@ export default function ResultPage() {
 
         {/* Score Breakdown */}
         <div className="card">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-4 sm:mb-6">
             Detailed Score Breakdown
           </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="text-center p-4 rounded-lg bg-gray-50">
               <div
                 className={cn(
@@ -270,11 +269,16 @@ export default function ResultPage() {
         </div>
 
         {/* Action Buttons */}
-        <div className="mt-8 text-center">
-          <button onClick={() => router.push("/")} className="btn-primary mr-4">
+        <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button
+            onClick={() => router.push("/")}
+            className="btn-primary w-full sm:w-auto"
+          >
             Analyze Another Resume
           </button>
-          <button className="btn-secondary">Save Analysis</button>
+          <button className="btn-secondary w-full sm:w-auto">
+            Save Analysis
+          </button>
         </div>
       </div>
     </div>

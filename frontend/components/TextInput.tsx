@@ -46,15 +46,15 @@ const TextInput: React.FC<TextInputProps> = ({
       <div className="relative">
         <textarea
           placeholder={helperInfo || "Enter job description here..."}
-          className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition min-h-[120px] resize-y w-full"
+          className="px-3 py-2 pb-8 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition min-h-[120px] resize-y w-full"
           rows={6}
           value={value}
           onChange={handleChange}
           onBlur={handleBlur}
           {...props}
         />
-        <span className="absolute bottom-2 right-3 text-xs text-gray-400 pointer-events-none">
-          {value.length} characters / 100 characters
+        <span className="absolute bottom-2 right-3 text-xs text-gray-400 pointer-events-none bg-gray-100 bg-opacity-92 rounded p-1">
+          {value.length} characters
         </span>
       </div>
       {showError && (
