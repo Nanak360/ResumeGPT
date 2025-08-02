@@ -15,13 +15,7 @@ import {
 import FeedbackCard from "@/components/FeedbackCard";
 import ScoreCard from "@/components/ScoreCard";
 import { cn } from "@/lib/utils";
-// {
-//   "score": 92,
-//   "format_and_structure": 22,
-//   "content_quality_and_achievements": 32,
-//   "relevance_to_target_role": 24,
-//   "ats_compatibility": 14
-// }
+
 interface AnalysisResult {
   strengths: string[];
   weaknesses: string[];

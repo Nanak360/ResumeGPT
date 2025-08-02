@@ -4,8 +4,7 @@ from typing import Dict, List, Any
 import asyncio
 from dotenv import load_dotenv
 from loguru import logger
-from langchain_community.chat_models import ChatOllama
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_community.chat_models.ollama import ChatOllama
 from langchain.output_parsers.json import SimpleJsonOutputParser
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.prompts import PromptTemplate
@@ -86,12 +85,10 @@ def convert_to_analysis_result(data: dict) -> dict:
 def get_langchain_client():
     """Initialize LangChain client for Ollama (llama3)"""
     try:
-        # By default, Ollama runs at http://localhost:11434
         return ChatOllama(
             model="llama3.2",
             base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             temperature=0.3,
-            max_tokens=2000,
         )
     except Exception as e:
         logger.error(f"Failed to initialize LangChain Ollama client: {str(e)}")
@@ -137,18 +134,17 @@ async def analyze_resume(resume_text: str, job_desc: str) -> Dict[str, Any]:
     """
     logger.info(f"Analyzing resume for role desc: {job_desc} (Ollama/llama3)")
     try:
-        # Initialize LangChain components
         llm = get_langchain_client()
         prompt = create_analysis_prompt()
         json_parser = SimpleJsonOutputParser()
         chain = prompt | llm | json_parser
         logger.info("Calling Ollama (llama3) for resume analysis...")
+        
         result = await chain.ainvoke({
             "resume_text": resume_text,
             "job_desc": job_desc,
             "return_only_outputs": True
         })
-        print(type(result), 'result ==>>>>>> ', result)   
         return convert_to_analysis_result(result)
     except Exception as e:
         logger.exception(f"Error during Ollama (llama3) analysis: {str(e)}")

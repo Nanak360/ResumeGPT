@@ -12,7 +12,7 @@ export default function Home() {
   const [jobDesc, setJobDesc] = useState("");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const router = useRouter();
-
+  const [progress, setProgress] = useState(0);
   const handleAnalysis = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
@@ -31,9 +31,14 @@ export default function Home() {
     setIsAnalyzing(true);
 
     try {
+      setProgress(0);
       const formData = new FormData();
       formData.append("file", selectedFile);
       formData.append("job_desc", jobDesc);
+
+      let progressInterval = setInterval(() => {
+        setProgress((prev) => (prev < 99 ? prev + 1 : prev));
+      }, 100);
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/analyze`,
@@ -42,6 +47,9 @@ export default function Home() {
           body: formData,
         }
       );
+
+      clearInterval(progressInterval);
+      setProgress(100);
 
       if (!response.ok) {
         let errorDetail = "Analysis failed. Please try again later.";
@@ -150,6 +158,29 @@ export default function Home() {
                   </>
                 )}
               </button>
+              {progress > 0 && (
+                <div className="flex items-center w-full mb-2">
+                  <span
+                    className={`text-xs font-semibold px-2 py-0.5 rounded mr-2 ${
+                      progress < 100
+                        ? "bg-primary-700/80 text-white shadow"
+                        : "bg-success-600 text-white shadow"
+                    } transition-all duration-300`}
+                    style={{ minWidth: "48px", textAlign: "center" }}
+                  >
+                    {progress < 100 ? `${progress}%` : "✓ Done!"}
+                  </span>
+                  <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden relative">
+                    <div
+                      className="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-primary-500 via-primary-400 to-primary-600 shadow-lg animate-pulse"
+                      style={{
+                        width: `${progress}%`,
+                        transition: "width 0.4s cubic-bezier(0.4,0,0.2,1)",
+                      }}
+                    ></div>
+                  </div>
+                </div>
+              )}
             </div>
           </form>
         </div>
