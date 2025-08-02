@@ -9,10 +9,8 @@ from pydantic import BaseModel
 from typing import Optional
 from loguru import logger
 
-# Load environment variables
 load_dotenv()
 
-# Configure logging
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 logger.remove()
 logger.add(
@@ -28,7 +26,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Configure CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
@@ -39,7 +36,7 @@ app.add_middleware(
 
 class AnalysisRequest(BaseModel):
     resume_text: str
-    job_role: str
+    job_desc: str
 
 @app.get("/")
 async def root():
@@ -54,19 +51,17 @@ async def health_check():
 @app.post("/analyze")
 async def analyze_resume_endpoint(
     file: UploadFile = File(...),
-    job_role: str = Form(...)
+    job_desc: str = Form(...)
 ):
     """
     Analyze a resume PDF and provide AI-powered feedback
     """
-    logger.info(f"/analyze called with file: {file.filename}, job_role: {job_role}")
+    logger.info(f"/analyze called with file: {file.filename}, job_desc: {job_desc}")
     try:
-        # Validate file type
-        if not file.filename.lower().endswith('.pdf'):
+        if not file.filename or not file.filename.lower().endswith('.pdf'):
             logger.warning(f"Rejected file (not PDF): {file.filename}")
             raise HTTPException(status_code=400, detail="Only PDF files are supported")
-        
-        # Extract text from PDF
+
         resume_text = await extract_text_from_pdf(file)
         logger.info(f"Extracted text from PDF: {len(resume_text)} characters")
         
@@ -74,8 +69,7 @@ async def analyze_resume_endpoint(
             logger.warning(f"No text extracted from PDF: {file.filename}")
             raise HTTPException(status_code=400, detail="Could not extract text from PDF. Please ensure the PDF contains readable text.")
         
-        # Analyze resume with AI
-        analysis_result = await analyze_resume(resume_text, job_role)
+        analysis_result = await analyze_resume(resume_text, job_desc)
         logger.info(f"AI analysis completed for file: {file.filename}")
         
         return JSONResponse(content=analysis_result)
@@ -91,7 +85,7 @@ async def analyze_resume_text(request: AnalysisRequest):
     """
     logger.info("/analyze-text called.")
     try:
-        analysis_result = await analyze_resume(request.resume_text, request.job_role)
+        analysis_result = await analyze_resume(request.resume_text, request.job_desc)
         logger.info("AI analysis completed for /analyze-text.")
         return JSONResponse(content=analysis_result)
         

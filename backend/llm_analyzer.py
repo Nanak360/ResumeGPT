@@ -102,7 +102,7 @@ def create_analysis_prompt() -> PromptTemplate:
     parser = PydanticOutputParser(pydantic_object=ResumeAnalysis)
     prompt = PromptTemplate(
         template="""You are an expert technical recruiter and resume reviewer with deep knowledge of hiring best practices, ATS systems, and industry standards.\n\n
-                    You are analyzing a resume for the position: \"{job_role}\"\n\n \n
+                    You are analyzing a resume for the following job description:\n \"{job_desc}\"\n\n \n
                     RESUME CONTENT:\n{resume_text} \n
                     \n\nPlease provide a comprehensive analysis following these guidelines:\n
                     1. Focus on quantifiable achievements and impact\n
@@ -126,29 +126,26 @@ def create_analysis_prompt() -> PromptTemplate:
                         - Does not exceed three recommendations \n
                         - Does not add any additional commentary or explanation beyond the specified JSON keys \n
                     """,
-        input_variables=["job_role", "resume_text"],
+        input_variables=["job_desc", "resume_text"],
         partial_variables={"format_instructions": parser.get_format_instructions()},
     )
-    logger.info(f"Prompt ==>> {prompt}")
-    return prompt, parser
+    return prompt
 
-async def analyze_resume(resume_text: str, job_role: str) -> Dict[str, Any]:
+async def analyze_resume(resume_text: str, job_desc: str) -> Dict[str, Any]:
     """
     Analyze resume using LangChain (Ollama/llama3) and return structured feedback
     """
-    logger.info(f"Analyzing resume for role: {job_role} (Ollama/llama3)")
+    logger.info(f"Analyzing resume for role desc: {job_desc} (Ollama/llama3)")
     try:
         # Initialize LangChain components
         llm = get_langchain_client()
-        prompt, parser = create_analysis_prompt()
+        prompt = create_analysis_prompt()
         json_parser = SimpleJsonOutputParser()
-        # Create the chain
         chain = prompt | llm | json_parser
-        # Execute the analysis
         logger.info("Calling Ollama (llama3) for resume analysis...")
         result = await chain.ainvoke({
             "resume_text": resume_text,
-            "job_role": job_role,
+            "job_desc": job_desc,
             "return_only_outputs": True
         })
         print(type(result), 'result ==>>>>>> ', result)   
@@ -156,9 +153,9 @@ async def analyze_resume(resume_text: str, job_role: str) -> Dict[str, Any]:
     except Exception as e:
         logger.exception(f"Error during Ollama (llama3) analysis: {str(e)}")
         # Fallback to a basic analysis if AI call fails
-        return create_fallback_analysis(resume_text, job_role, str(e))
+        return create_fallback_analysis(resume_text, job_desc, str(e))
 
-def create_fallback_analysis(resume_text: str, job_role: str, error_message: str = "") -> Dict[str, Any]:
+def create_fallback_analysis(resume_text: str, job_desc: str, error_message: str = "") -> Dict[str, Any]:
     """
     Create a fallback analysis when AI analysis fails
     """

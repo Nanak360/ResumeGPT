@@ -1,22 +1,30 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Upload, FileText, Target, Brain, Sparkles } from "lucide-react";
 import ResumeUploader from "@/components/ResumeUploader";
-import RoleSelector from "@/components/RoleSelector";
 import { useRouter } from "next/navigation";
+import TextInput from "@/components/TextInput";
 
 export default function Home() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [jobRole, setJobRole] = useState("");
+  const [jobDesc, setJobDesc] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string>("");
   const router = useRouter();
 
   const handleAnalysis = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg("");
 
-    if (!selectedFile || !jobRole) {
-      alert("Please select a file and specify a job role");
+    if (!selectedFile) {
+      setErrorMsg("Please select a PDF resume file.");
+      return;
+    }
+    if (!jobDesc || jobDesc.length < 100) {
+      setErrorMsg(
+        "Please enter a job description with at least 100 characters."
+      );
       return;
     }
 
@@ -25,7 +33,7 @@ export default function Home() {
     try {
       const formData = new FormData();
       formData.append("file", selectedFile);
-      formData.append("job_role", jobRole);
+      formData.append("job_desc", jobDesc);
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/analyze`,
@@ -36,20 +44,21 @@ export default function Home() {
       );
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || "Analysis failed");
+        let errorDetail = "Analysis failed. Please try again later.";
+        try {
+          const errorData = await response.json();
+          errorDetail = errorData.detail || errorDetail;
+        } catch {}
+        setErrorMsg(errorDetail);
+        return;
       }
 
       const result = await response.json();
-
-      // Store result in localStorage for the results page
       localStorage.setItem("resumeAnalysis", JSON.stringify(result));
-
-      // Navigate to results page
       router.push("/result");
     } catch (error) {
       console.error("Analysis error:", error);
-      alert(
+      setErrorMsg(
         `Failed to analyze resume: ${
           error instanceof Error ? error.message : "Unknown error"
         }`
@@ -59,10 +68,15 @@ export default function Home() {
     }
   };
 
+  useEffect(() => {
+    if (errorMsg && jobDesc.length >= 100 && selectedFile) {
+      setErrorMsg("");
+    }
+  }, [jobDesc, selectedFile]);
+
   return (
     <div className="min-h-screen py-8 px-4">
       <div className="max-w-4xl mx-auto">
-        {/* Header */}
         <div className="text-center mb-12">
           <div className="flex items-center justify-center mb-4">
             <Brain className="w-12 h-12 text-primary-600 mr-3" />
@@ -87,7 +101,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Main Content */}
         <div className="card max-w-2xl mx-auto">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-2">
@@ -105,11 +118,24 @@ export default function Home() {
                 onFileSelect={setSelectedFile}
                 selectedFile={selectedFile}
               />
-              <RoleSelector onRoleSelect={setJobRole} selectedRole={jobRole} />
-
+              <TextInput
+                label="Target Job Description *"
+                helperInfo="Paste your target job role description here"
+                setJobDesc={setJobDesc}
+              />
+              {errorMsg && (
+                <div className="w-full text-center text-sm text-red-500 mb-2">
+                  {errorMsg}
+                </div>
+              )}
               <button
                 type="submit"
-                disabled={isAnalyzing || !selectedFile || !jobRole}
+                disabled={
+                  isAnalyzing ||
+                  !selectedFile ||
+                  !jobDesc ||
+                  jobDesc.length < 100
+                }
                 className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
               >
                 {isAnalyzing ? (
@@ -128,7 +154,6 @@ export default function Home() {
           </form>
         </div>
 
-        {/* Features */}
         <div className="mt-16 grid md:grid-cols-3 gap-8">
           <div className="text-center">
             <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mx-auto mb-4">
