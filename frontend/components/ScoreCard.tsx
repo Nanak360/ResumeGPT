@@ -1,5 +1,5 @@
 "use client";
-
+import { useEffect, useState } from "react";
 import { TrendingUp, Target, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,8 +18,12 @@ interface ScoreCardProps {
 }
 
 export default function ScoreCard({ analysis }: ScoreCardProps) {
-  const score = analysis.resume_score;
-
+  const [score, setScore] = useState(0);
+  useEffect(() => {
+    if (analysis && analysis.resume_score) {
+      setScore(analysis.resume_score);
+    }
+  }, [analysis]);
   const getScoreColor = (score: number) => {
     if (score >= 80) return "text-success-600";
     if (score >= 60) return "text-warning-600";
@@ -33,6 +37,8 @@ export default function ScoreCard({ analysis }: ScoreCardProps) {
   };
 
   const getScoreMessage = (score: number) => {
+    console.log("Score:", score);
+
     if (score >= 90)
       return "Excellent! Your resume is well-optimized for this role.";
     if (score >= 80)

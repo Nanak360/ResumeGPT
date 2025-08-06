@@ -62,6 +62,11 @@ export default function Home() {
       }
 
       const result = await response.json();
+      result.resume_score =
+        result.score_breakdown.format_score +
+        result.score_breakdown.content_score +
+        result.score_breakdown.relevance_score +
+        result.score_breakdown.ats_score;
       localStorage.setItem("resumeAnalysis", JSON.stringify(result));
       router.push("/result");
     } catch (error) {
