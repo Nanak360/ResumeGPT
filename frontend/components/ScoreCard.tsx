@@ -1,5 +1,5 @@
 "use client";
-
+import { useEffect, useState } from "react";
 import { TrendingUp, Target, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,8 +18,12 @@ interface ScoreCardProps {
 }
 
 export default function ScoreCard({ analysis }: ScoreCardProps) {
-  const score = analysis.resume_score;
-
+  const [score, setScore] = useState(0);
+  useEffect(() => {
+    if (analysis && analysis.resume_score) {
+      setScore(analysis.resume_score);
+    }
+  }, [analysis]);
   const getScoreColor = (score: number) => {
     if (score >= 80) return "text-success-600";
     if (score >= 60) return "text-warning-600";
@@ -33,6 +37,8 @@ export default function ScoreCard({ analysis }: ScoreCardProps) {
   };
 
   const getScoreMessage = (score: number) => {
+    console.log("Score:", score);
+
     if (score >= 90)
       return "Excellent! Your resume is well-optimized for this role.";
     if (score >= 80)
@@ -62,10 +68,10 @@ export default function ScoreCard({ analysis }: ScoreCardProps) {
       <div className="flex flex-col lg:flex-row items-center justify-between">
         {/* Main Score */}
         <div className="text-center lg:text-left mb-6 lg:mb-0">
-          <div className="flex items-center justify-center lg:justify-start mb-4">
+          <div className="flex flex-col lg:flex-row items-center justify-center lg:justify-start mb-4  gap-4">
             <div
               className={cn(
-                "w-24 h-24 rounded-full flex items-center justify-center mr-4",
+                "w-24 h-24 rounded-full flex items-center justify-center",
                 getScoreBgColor(score)
               )}
             >

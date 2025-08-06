@@ -3,9 +3,10 @@ uvicorn[standard]==0.24.0
 python-multipart==0.0.6
 PyMuPDF==1.23.8
 httpx==0.25.2
-pydantic==2.5.0
+pydantic==2.7.4
 python-dotenv==1.0.0
 aiofiles==23.2.1
 loguru==0.7.2
-langchain-core>=0.1.16,<0.2
+langchain-core==0.3.72
 langchain-community>=0.0.21 
+langchain==0.3.27
